@@ -1,0 +1,78 @@
+/**
+ * Tipos de dominio. rutas.json se valida con Zod (lib/validarDatos.ts) y se
+ * normaliza a estas estructuras: los campos ausentes quedan como null.
+ */
+
+export const TIPOS_OBRA = ['PUENTE', 'CARRETERA', 'VIA', 'AEROPUERTO'] as const;
+export type TipoObra = (typeof TIPOS_OBRA)[number];
+
+export const ESTADOS_CRUCE = ['VERIFICADO', 'ALTA', 'MEDIA', 'REVISAR', 'SIN_CODIGO'] as const;
+export type EstadoCruce = (typeof ESTADOS_CRUCE)[number];
+
+export interface Coordenada {
+  lat: number;
+  lng: number;
+}
+
+/** Origen o destino de un tramo. Puede tener nombre sin coordenadas. */
+export interface Extremo {
+  nombre: string | null;
+  coordenada: Coordenada | null;
+}
+
+export interface Obra {
+  nombre: string | null;
+  descripcion: string | null;
+  anio: number | null;
+  tipo: TipoObra | null;
+  estado_obra: string | null;
+  monto_contrato: number | null;
+  contratista: string | null;
+  codigo_contrato: string | null;
+  estado_cruce: EstadoCruce | null;
+  link: string | null;
+}
+
+export interface Ruta {
+  id: string;
+  provincia: string | null;
+  nombre: string | null;
+  codigo_via: string | null;
+  longitud_km: number | null;
+  /** true si la longitud se calculó sobre OpenStreetMap y no es la oficial. */
+  longitudAproximada: boolean;
+  origen: Extremo | null;
+  destino: Extremo | null;
+  puntos_intermedios: Coordenada[];
+  obras: Obra[];
+  /** Recorrido conocido del tramo (por ejemplo, de OpenStreetMap). Si existe, no se consulta OSRM. */
+  geometria: Coordenada[][] | null;
+}
+
+export interface DatosRutas {
+  actualizado: string | null;
+  fuente: string | null;
+  rutas: Ruta[];
+}
+
+/** Estado que define el color de la ruta en el mapa y en la tabla. */
+export type EstadoRuta = 'con-codigo' | 'sin-codigo' | 'sin-obras';
+
+/**
+ * Origen de la geometría dibujada:
+ * - osrm: recorrido por calles devuelto por OSRM.
+ * - aproximado: OSRM falló; línea recta entre los puntos conocidos.
+ * - pendiente: aún en cola; línea recta provisional.
+ * - osm: recorrido incluido en rutas.json (geometría de OpenStreetMap).
+ */
+export type FuenteTrazado = 'osrm' | 'aproximado' | 'pendiente' | 'osm';
+
+export interface Trazado {
+  fuente: FuenteTrazado;
+  /** Una o varias líneas (un tramo de OpenStreetMap puede tener segmentos separados). */
+  lineas: Coordenada[][];
+  /** Distancia del recorrido de OSRM en km; null si no hay trazado de OSRM. */
+  distanciaOsrmKm: number | null;
+  /** true si la distancia de OSRM difiere más de 25 % de la longitud oficial. */
+  revisar: boolean;
+}

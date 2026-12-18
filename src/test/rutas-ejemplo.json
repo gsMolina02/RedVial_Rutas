@@ -1,0 +1,76 @@
+{
+  "actualizado": "2026-12-17",
+  "fuente": "EJEMPLO: datos ficticios para probar la página. Reemplazar por los datos reales.",
+  "rutas": [
+    {
+      "id": "ejemplo-01",
+      "provincia": "PICHINCHA",
+      "nombre": "EJEMPLO ORIGEN UNO - EJEMPLO DESTINO UNO",
+      "codigo_via": "EJ01",
+      "longitud_km": 24.0,
+      "origen": { "nombre": "EJEMPLO ORIGEN UNO", "lat": -0.333, "lng": -78.552 },
+      "destino": { "nombre": "EJEMPLO DESTINO UNO", "lat": -0.51, "lng": -78.567 },
+      "puntos_intermedios": [],
+      "obras": [
+        {
+          "nombre": "EJEMPLO: rehabilitación de calzada",
+          "descripcion": "EJEMPLO: contrato ficticio para pruebas.",
+          "anio": 2019,
+          "tipo": "CARRETERA",
+          "estado_obra": "Terminado",
+          "monto_contrato": 1250000.0,
+          "contratista": "CONTRATISTA EJEMPLO UNO",
+          "codigo_contrato": "EJEMPLO-0001",
+          "estado_cruce": "VERIFICADO",
+          "link": "https://example.com/ejemplo/contrato-0001"
+        },
+        {
+          "nombre": "EJEMPLO: puente sobre quebrada",
+          "descripcion": "EJEMPLO: contrato ficticio para pruebas.",
+          "anio": 2021,
+          "tipo": "PUENTE",
+          "estado_obra": "En Ejecucion",
+          "monto_contrato": 480000.5,
+          "contratista": "CONTRATISTA EJEMPLO DOS",
+          "codigo_contrato": "EJEMPLO-0002",
+          "estado_cruce": "ALTA",
+          "link": null
+        }
+      ]
+    },
+    {
+      "id": "ejemplo-02",
+      "provincia": "TUNGURAHUA",
+      "nombre": "EJEMPLO ORIGEN DOS - EJEMPLO DESTINO DOS",
+      "codigo_via": "EJ02",
+      "longitud_km": 20.0,
+      "origen": { "nombre": "EJEMPLO ORIGEN DOS", "lat": -1.2417, "lng": -78.6197 },
+      "destino": { "nombre": "EJEMPLO DESTINO DOS", "lat": -1.3964, "lng": -78.4247 },
+      "puntos_intermedios": [{ "lat": -1.33, "lng": -78.544 }],
+      "obras": [
+        {
+          "nombre": "EJEMPLO: mantenimiento de puente",
+          "descripcion": "EJEMPLO: obra ficticia sin código de contrato.",
+          "anio": 2018,
+          "tipo": "PUENTE",
+          "estado_obra": "Terminado",
+          "monto_contrato": 95000.0,
+          "contratista": "CONTRATISTA EJEMPLO TRES",
+          "codigo_contrato": "SIN_CODIGO",
+          "estado_cruce": "SIN_CODIGO",
+          "link": null
+        }
+      ]
+    },
+    {
+      "id": "ejemplo-03",
+      "provincia": "AZUAY",
+      "nombre": "EJEMPLO ORIGEN TRES - EJEMPLO DESTINO TRES",
+      "codigo_via": null,
+      "longitud_km": 31.5,
+      "origen": { "nombre": "EJEMPLO ORIGEN TRES", "lat": -2.897, "lng": -79.0045 },
+      "destino": { "nombre": "EJEMPLO DESTINO TRES", "lat": -2.7397, "lng": -78.8486 },
+      "obras": []
+    }
+  ]
+}

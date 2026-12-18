@@ -1,0 +1,133 @@
+import type { EstadoCruce, Obra, Ruta, Trazado } from '../types/rutas';
+import { enlaceSeguro } from './enlaces';
+import {
+  SIN_INFORMACION,
+  formatearKm,
+  formatearMonto,
+  formatearNumero,
+  textoOSinInfo,
+} from './formato';
+
+/*
+ * Ficha de una ruta construida con nodos DOM y textContent (nunca innerHTML),
+ * de modo que ningún texto de rutas.json se interpreta como HTML.
+ * Se usa en las ventanas de Leaflet y en el panel de detalle de la lista.
+ */
+
+function crear<K extends keyof HTMLElementTagNameMap>(
+  etiqueta: K,
+  clase?: string,
+  texto?: string,
+): HTMLElementTagNameMap[K] {
+  const nodo = document.createElement(etiqueta);
+  if (clase) nodo.className = clase;
+  if (texto !== undefined) nodo.textContent = texto;
+  return nodo;
+}
+
+function listaDatos(pares: Array<[string, string | Node]>): HTMLDListElement {
+  const lista = crear('dl', 'ficha-datos');
+  for (const [termino, valor] of pares) {
+    const definicion = crear('dd');
+    if (typeof valor === 'string') definicion.textContent = valor;
+    else definicion.append(valor);
+    lista.append(crear('dt', undefined, termino), definicion);
+  }
+  return lista;
+}
+
+/** Enlace de respaldo: solo https, en pestaña nueva y sin acceso a window.opener. */
+function nodoEnlace(link: string | null): string | Node {
+  if (!link) return 'Sin enlace';
+  const url = enlaceSeguro(link);
+  if (!url) return 'Enlace no aceptado (solo se admiten enlaces https)';
+  const enlace = crear('a', undefined, 'Abrir enlace de respaldo');
+  enlace.href = url;
+  enlace.target = '_blank';
+  enlace.rel = 'noopener noreferrer';
+  enlace.title = url;
+  enlace.append(crear('span', 'sr-only', ' (se abre en una pestaña nueva)'));
+  return enlace;
+}
+
+function describirTrazado(trazado: Trazado | null): string {
+  if (!trazado) return 'Sin ubicación';
+  if (trazado.fuente === 'pendiente') return 'Trazado por calles en proceso';
+  if (trazado.fuente === 'aproximado') return 'Trazado aproximado (sin OSRM)';
+  if (trazado.fuente === 'osm') return 'Recorrido de OpenStreetMap';
+  return `Por calles (OSRM): ${formatearKm(trazado.distanciaOsrmKm)}`;
+}
+
+function avisoRevision(ruta: Ruta, trazado: Trazado): HTMLElement | null {
+  if (!trazado.revisar || trazado.distanciaOsrmKm === null || ruta.longitud_km === null)
+    return null;
+  const diferencia =
+    (Math.abs(trazado.distanciaOsrmKm - ruta.longitud_km) / ruta.longitud_km) * 100;
+  const aviso = crear('div', 'ficha-aviso');
+  aviso.append(
+    crear('strong', undefined, 'Revisar trazado. '),
+    document.createTextNode(
+      `OSRM: ${formatearKm(trazado.distanciaOsrmKm)}; longitud oficial: ${formatearKm(ruta.longitud_km)} ` +
+        `(diferencia de ${formatearNumero(diferencia, 0)} %). OSRM no conoce los códigos de vía y pudo elegir otra carretera.`,
+    ),
+  );
+  return aviso;
+}
+
+/** Explicación del nivel de coincidencia entre la obra y el tramo. */
+const TEXTO_CRUCE: Record<EstadoCruce, string> = {
+  VERIFICADO: 'Verificado',
+  ALTA: 'Alta: el proceso menciona el código de vía y es de esta provincia',
+  MEDIA: 'Media',
+  REVISAR: 'Revisar: coincidencia solo por el nombre de la vía',
+  SIN_CODIGO: 'Sin código de contrato',
+};
+
+function nodoObra(obra: Obra): HTMLLIElement {
+  const elemento = crear('li', 'ficha-obra');
+  elemento.append(crear('p', 'ficha-obra-nombre', textoOSinInfo(obra.nombre)));
+  if (obra.descripcion) elemento.append(crear('p', 'ficha-obra-descripcion', obra.descripcion));
+  elemento.append(
+    listaDatos([
+      ['Año', obra.anio === null ? SIN_INFORMACION : String(obra.anio)],
+      ['Tipo', textoOSinInfo(obra.tipo)],
+      ['Estado', textoOSinInfo(obra.estado_obra)],
+      ['Monto', formatearMonto(obra.monto_contrato)],
+      ['Contratista', textoOSinInfo(obra.contratista)],
+      ['Código de contrato', textoOSinInfo(obra.codigo_contrato)],
+      ['Coincidencia', obra.estado_cruce ? TEXTO_CRUCE[obra.estado_cruce] : SIN_INFORMACION],
+      ['Respaldo', nodoEnlace(obra.link)],
+    ]),
+  );
+  return elemento;
+}
+
+/** Ficha completa de la ruta. trazado = null indica que la ruta no tiene ubicación. */
+export function crearFichaRuta(ruta: Ruta, trazado: Trazado | null): HTMLElement {
+  const ficha = crear('article', 'ficha');
+  ficha.append(
+    crear('h3', 'ficha-titulo', textoOSinInfo(ruta.nombre)),
+    listaDatos([
+      ['Provincia', textoOSinInfo(ruta.provincia)],
+      ['Código de vía', textoOSinInfo(ruta.codigo_via)],
+      [
+        ruta.longitudAproximada ? 'Longitud aproximada (OpenStreetMap)' : 'Longitud oficial',
+        formatearKm(ruta.longitud_km),
+      ],
+      ['Obras', String(ruta.obras.length)],
+      ['Trazado', describirTrazado(trazado)],
+    ]),
+  );
+  const aviso = trazado ? avisoRevision(ruta, trazado) : null;
+  if (aviso) ficha.append(aviso);
+
+  ficha.append(crear('h4', 'ficha-subtitulo', 'Obras y contratos'));
+  if (ruta.obras.length === 0) {
+    ficha.append(crear('p', 'ficha-vacia', 'Sin obras registradas para este tramo.'));
+  } else {
+    const lista = crear('ol', 'ficha-obras');
+    lista.append(...ruta.obras.map(nodoObra));
+    ficha.append(lista);
+  }
+  return ficha;
+}

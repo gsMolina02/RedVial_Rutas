@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-fondo font-sans text-base text-tinta antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.acento.DEFAULT');
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .boton {
+    @apply inline-flex h-9 items-center justify-center gap-1.5 rounded border border-borde-fuerte bg-superficie px-3 text-sm font-medium text-tinta transition-colors hover:bg-hundido disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .boton-primario {
+    @apply boton border-acento bg-acento text-white hover:border-acento-oscuro hover:bg-acento-oscuro;
+  }
+
+  .campo {
+    @apply h-9 w-full rounded border border-borde-fuerte bg-superficie px-2 text-base text-tinta placeholder:text-tinta-tenue;
+  }
+
+  .etiqueta {
+    @apply mb-1 block text-sm font-medium text-tinta-suave;
+  }
+
+  .titulo-seccion {
+    @apply text-xs font-semibold uppercase tracking-wider text-tinta-tenue;
+  }
+
+  /* Ficha de ruta (ventana de Leaflet y panel de detalle) */
+  .ficha {
+    @apply text-sm text-tinta;
+  }
+
+  .ficha-titulo {
+    @apply text-md font-semibold leading-snug;
+  }
+
+  .ficha-datos {
+    @apply mt-2 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5;
+  }
+
+  .ficha-datos dt {
+    @apply text-tinta-tenue;
+  }
+
+  .ficha-datos dd {
+    @apply m-0 break-words tabular-nums;
+  }
+
+  .ficha-aviso {
+    @apply mt-3 border-l-2 border-aviso-borde bg-aviso-fondo px-2 py-1.5 text-aviso-texto;
+  }
+
+  .ficha-subtitulo {
+    @apply titulo-seccion mt-4;
+  }
+
+  .ficha-vacia {
+    @apply mt-1 text-tinta-suave;
+  }
+
+  .ficha-obras {
+    @apply mt-1;
+  }
+
+  .ficha-obra {
+    @apply border-t border-borde py-2;
+  }
+
+  .ficha-obra-nombre {
+    @apply font-semibold;
+  }
+
+  .ficha-obra-descripcion {
+    @apply mt-0.5 text-tinta-suave;
+  }
+
+  .ficha a {
+    @apply font-medium text-acento underline underline-offset-2 hover:text-acento-oscuro;
+  }
+}
+
+/* Ajustes de Leaflet para que coincida con el resto de la interfaz */
+.leaflet-container {
+  font: inherit;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 3px;
+  box-shadow: 0 1px 4px rgb(26 30 35 / 0.25);
+}
+
+.leaflet-popup-content {
+  margin: 12px 14px;
+  max-height: 55vh;
+  overflow-y: auto;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.leaflet-popup-content .ficha {
+  min-width: 15rem;
+}
+
+.leaflet-bar a {
+  color: theme('colors.tinta.DEFAULT');
+}
