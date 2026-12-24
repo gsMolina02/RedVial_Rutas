@@ -27,6 +27,9 @@ interface EstadoVista {
   mapaBase: IdMapaBase;
   ayudaVisible: boolean;
   mostrarRed: boolean;
+  catalogoAbierto: boolean;
+  abrirCatalogo: () => void;
+  cerrarCatalogo: () => void;
   seleccionar: (id: string, enfocarMapa: boolean) => void;
   cerrarSeleccion: () => void;
   fijarCercana: (cercana: RutaCercana | null) => void;
@@ -53,6 +56,9 @@ export const useVistaStore = create<EstadoVista>()((set) => ({
   // La guía se muestra hasta que el usuario la cierra por primera vez.
   ayudaVisible: leerPreferencia('guia-vista') !== 'si',
   mostrarRed: leerPreferencia('mostrar-red') !== 'no',
+  catalogoAbierto: false,
+  abrirCatalogo: () => set({ catalogoAbierto: true }),
+  cerrarCatalogo: () => set({ catalogoAbierto: false }),
   // Se crea un objeto nuevo en cada llamada para que el mapa reaccione aunque se repita la ruta.
   seleccionar: (id, enfocarMapa) => set({ seleccion: { id, enfocarMapa } }),
   cerrarSeleccion: () => set({ seleccion: null }),

@@ -7,6 +7,10 @@ export interface Filtros {
   provincias: string[];
   /** '' = todos; CODIGO_VIA_AUSENTE = tramos sin código de vía; otro valor = código exacto. */
   codigoVia: string;
+  /** Id de la zona administrativa ('1' a '9') o null para todas. */
+  zona: string | null;
+  /** Texto buscado en el nombre o el código de la obra. */
+  obra: string;
   texto: string;
   longitudMin: number | null;
   longitudMax: number | null;
@@ -25,6 +29,8 @@ export const CODIGO_VIA_AUSENTE = 'sin-codigo';
 export const FILTROS_INICIALES: Filtros = {
   provincias: [],
   codigoVia: '',
+  zona: null,
+  obra: '',
   texto: '',
   longitudMin: null,
   longitudMax: null,

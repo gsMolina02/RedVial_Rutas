@@ -1,10 +1,13 @@
 import { FILTROS_INICIALES, type Filtros, type OpcionTriple } from '../types/filtros';
 import { TIPOS_OBRA, type TipoObra } from '../types/rutas';
+import { zonaPorId } from './zonas';
 
 /** Nombres cortos de los parámetros de la query string. */
 const P = {
   provincia: 'prov',
   codigoVia: 'via',
+  zona: 'zona',
+  obra: 'obra',
   texto: 'q',
   longitudMin: 'kmMin',
   longitudMax: 'kmMax',
@@ -37,6 +40,8 @@ export function leerFiltrosDeUrl(busqueda: string): Filtros {
   return {
     provincias: [...new Set(p.getAll(P.provincia).filter((v) => v.trim() !== ''))],
     codigoVia: p.get(P.codigoVia) ?? FILTROS_INICIALES.codigoVia,
+    zona: zonaPorId(p.get(P.zona) ?? '') ? p.get(P.zona) : null,
+    obra: p.get(P.obra) ?? FILTROS_INICIALES.obra,
     texto: p.get(P.texto) ?? FILTROS_INICIALES.texto,
     longitudMin: leerNumero(p.get(P.longitudMin)),
     longitudMax: leerNumero(p.get(P.longitudMax)),
@@ -54,6 +59,8 @@ export function filtrosAQueryString(f: Filtros): string {
   const p = new URLSearchParams();
   f.provincias.forEach((provincia) => p.append(P.provincia, provincia));
   if (f.codigoVia !== '') p.set(P.codigoVia, f.codigoVia);
+  if (f.zona !== null) p.set(P.zona, f.zona);
+  if (f.obra.trim() !== '') p.set(P.obra, f.obra);
   if (f.texto.trim() !== '') p.set(P.texto, f.texto);
   if (f.longitudMin !== null) p.set(P.longitudMin, String(f.longitudMin));
   if (f.longitudMax !== null) p.set(P.longitudMax, String(f.longitudMax));

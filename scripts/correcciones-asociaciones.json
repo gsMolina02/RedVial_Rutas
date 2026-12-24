@@ -1,0 +1,76 @@
+{
+  "descripcion": "Correcciones manuales de la asociación automática entre contratos del SERCOP y tramos. 'confirmar' marca la asociación como VERIFICADO; 'descartar' la elimina. Cada entrada identifica el contrato (codigo_contrato), la vía y la provincia del tramo. Si codigo_via y provincia se omiten en 'descartar', el contrato se quita de todos los tramos.",
+  "revisado": "2026-12-23",
+  "confirmar": [
+    {
+      "codigo_contrato": "CLC-MTOP-M-001-2018-67578",
+      "codigo_via": "E15",
+      "provincia": "MANABÍ",
+      "motivo": "Carretera San Clemente - San Jacinto - Crucita - Manta, parte de la E15 en la costa de Manabí."
+    },
+    {
+      "codigo_contrato": "CO-MTOP-Z2-001-2018-54069",
+      "codigo_via": "E28",
+      "provincia": "PICHINCHA",
+      "motivo": "La Av. Manuel Córdova Galarza es el inicio de la E28 (Quito - Calacalí)."
+    },
+    {
+      "codigo_contrato": "RE-MTOP-SUBZ3-1-2017-64846",
+      "codigo_via": "E30",
+      "provincia": "TUNGURAHUA",
+      "motivo": "La carretera Pelileo - Baños es parte de la E30 en Tungurahua."
+    },
+    {
+      "codigo_contrato": "CD-MTOP-DDC-04-17-28878",
+      "codigo_via": "E40",
+      "provincia": "CAÑAR",
+      "motivo": "La carretera Zhud - Cochancay - El Triunfo es la E40."
+    },
+    {
+      "codigo_contrato": "CCD-MTOP-A-003-2021-24935",
+      "codigo_via": "E59",
+      "provincia": "AZUAY",
+      "motivo": "La carretera Cuenca - Girón - Pasaje es la E59."
+    },
+    {
+      "codigo_contrato": "RE-MTOP-A-004-2021-24935",
+      "codigo_via": "E59",
+      "provincia": "AZUAY",
+      "motivo": "La carretera Cuenca - Girón - Pasaje es la E59."
+    },
+    {
+      "codigo_contrato": "MCO-MTOP-DDL-01-2021-18362",
+      "codigo_via": "E69",
+      "provincia": "LOJA",
+      "motivo": "La carretera Catamayo - Gonzanamá - Cariamanga - Macará es la E69."
+    },
+    {
+      "codigo_contrato": "CLC-MTOP-L-002-2018.-18362",
+      "codigo_via": "E69",
+      "provincia": "LOJA",
+      "motivo": "La carretera Catamayo - Gonzanamá - Cariamanga es la E69."
+    },
+    {
+      "codigo_contrato": "SIE-MTOP-LR-R2-2017-21381",
+      "codigo_via": "E484",
+      "provincia": "LOS RÍOS",
+      "motivo": "El contrato nombra la vía Vinces - Palestina, que es la E484."
+    },
+    {
+      "codigo_contrato": "SIE-MTOP-C-2023-02-28878",
+      "codigo_via": "E547",
+      "provincia": "CAÑAR",
+      "motivo": "El contrato nombra el tramo Matrama - Mazar, que es la E547."
+    }
+  ],
+  "descartar": [
+    {
+      "codigo_contrato": "CCP-MTOP-M-001-2019-67578",
+      "motivo": "Obra del aeropuerto Eloy Alfaro de Manta; se asoció por el nombre 'Eloy Alfaro' y no es una obra en la vía."
+    },
+    {
+      "codigo_contrato": "RRSIE-DPG-001-2015-21443",
+      "motivo": "Servicio de vigilancia de instalaciones del MTOP; no es una obra en la vía."
+    }
+  ]
+}

@@ -3,3 +3,5 @@ coverage
 node_modules
 package-lock.json
 public/red-vial-osm.json
+public/rutas.json
+public/catalogo-obras.json

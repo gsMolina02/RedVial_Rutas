@@ -4,6 +4,7 @@ import type { Obra, Ruta } from '../types/rutas';
 
 export function crearObra(cambios: Partial<Obra> = {}): Obra {
   return {
+    codigo_obra: null,
     nombre: 'Obra de prueba',
     descripcion: null,
     anio: 2020,
@@ -14,6 +15,10 @@ export function crearObra(cambios: Partial<Obra> = {}): Obra {
     codigo_contrato: 'COD-PRUEBA',
     estado_cruce: 'VERIFICADO',
     link: 'https://example.com/prueba',
+    zona: null,
+    longitud_km: null,
+    coordenada: null,
+    fuente: 'SERCOP',
     ...cambios,
   };
 }

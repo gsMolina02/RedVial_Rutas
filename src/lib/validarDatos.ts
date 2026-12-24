@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   ESTADOS_CRUCE,
+  FUENTES_OBRA,
   TIPOS_OBRA,
   type Coordenada,
   type DatosRutas,
@@ -32,18 +33,29 @@ const esquemaLinea = z
   .array(z.tuple([latitud, longitudGeografica]))
   .min(2, 'cada línea necesita al menos 2 puntos');
 
-const esquemaObra = z.object({
-  nombre: textoOpcional,
-  descripcion: textoOpcional,
-  anio: z.number().int('el año debe ser un número entero').nullish(),
-  tipo: z.enum(TIPOS_OBRA).nullish(),
-  estado_obra: textoOpcional,
-  monto_contrato: z.number().nonnegative('el monto no puede ser negativo').nullish(),
-  contratista: textoOpcional,
-  codigo_contrato: textoOpcional,
-  estado_cruce: z.enum(ESTADOS_CRUCE).nullish(),
-  link: textoOpcional,
-});
+const esquemaObra = z
+  .object({
+    codigo_obra: textoOpcional,
+    nombre: textoOpcional,
+    descripcion: textoOpcional,
+    anio: z.number().int('el año debe ser un número entero').nullish(),
+    tipo: z.enum(TIPOS_OBRA).nullish(),
+    estado_obra: textoOpcional,
+    monto_contrato: z.number().nonnegative('el monto no puede ser negativo').nullish(),
+    contratista: textoOpcional,
+    codigo_contrato: textoOpcional,
+    estado_cruce: z.enum(ESTADOS_CRUCE).nullish(),
+    link: textoOpcional,
+    zona: textoOpcional,
+    longitud_km: z.number().nonnegative('la longitud no puede ser negativa').nullish(),
+    lat: latitud.nullish(),
+    lng: longitudGeografica.nullish(),
+    fuente: z.enum(FUENTES_OBRA).nullish(),
+  })
+  .refine((o) => (o.lat == null) === (o.lng == null), {
+    message: 'lat y lng deben venir juntas o faltar las dos',
+    path: ['lng'],
+  });
 
 const esquemaRuta = z.object({
   id: z.string().refine((id) => id.trim() !== '', 'el id no puede estar vacío'),
@@ -166,6 +178,7 @@ function normalizarExtremo(extremo: ExtremoCrudo | null | undefined): Extremo | 
 
 function normalizarObra(obra: ObraCruda): Obra {
   return {
+    codigo_obra: limpiar(obra.codigo_obra),
     nombre: limpiar(obra.nombre),
     descripcion: limpiar(obra.descripcion),
     anio: obra.anio ?? null,
@@ -176,6 +189,10 @@ function normalizarObra(obra: ObraCruda): Obra {
     codigo_contrato: limpiar(obra.codigo_contrato),
     estado_cruce: obra.estado_cruce ?? null,
     link: limpiar(obra.link),
+    zona: limpiar(obra.zona),
+    longitud_km: obra.longitud_km ?? null,
+    coordenada: obra.lat != null && obra.lng != null ? { lat: obra.lat, lng: obra.lng } : null,
+    fuente: obra.fuente ?? null,
   };
 }
 

@@ -1,5 +1,6 @@
 import { CODIGO_VIA_AUSENTE, FILTROS_INICIALES, type Filtros } from '../types/filtros';
 import { formatearNumero } from './formato';
+import { zonaPorId } from './zonas';
 
 /** Un filtro aplicado, con su texto legible y el cambio que lo quita. */
 export interface FiltroActivo {
@@ -9,7 +10,7 @@ export interface FiltroActivo {
 }
 
 const TEXTO_TRIPLE = {
-  obras: { con: 'Con obras', sin: 'Sin obras' },
+  obras: { con: 'Con obras registradas', sin: 'Sin obras registradas' },
   codigoContrato: { con: 'Con código de contrato', sin: 'Sin código (SIN_CODIGO)' },
   enlace: { con: 'Con enlace de respaldo', sin: 'Sin enlace de respaldo' },
 } as const;
@@ -33,6 +34,20 @@ export function describirFiltrosActivos(f: Filtros): FiltroActivo[] {
       return copia;
     };
 
+  if (f.zona !== null) {
+    activos.push({
+      clave: 'zona',
+      texto: zonaPorId(f.zona)?.nombre ?? `Zona ${f.zona}`,
+      quitar: restablecer('zona'),
+    });
+  }
+  if (f.obra.trim() !== '') {
+    activos.push({
+      clave: 'obra',
+      texto: `Obra: "${f.obra.trim()}"`,
+      quitar: restablecer('obra'),
+    });
+  }
   if (f.texto.trim() !== '') {
     activos.push({
       clave: 'texto',

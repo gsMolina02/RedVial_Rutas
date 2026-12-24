@@ -76,30 +76,78 @@ function avisoRevision(ruta: Ruta, trazado: Trazado): HTMLElement | null {
 
 /** Explicación del nivel de coincidencia entre la obra y el tramo. */
 const TEXTO_CRUCE: Record<EstadoCruce, string> = {
-  VERIFICADO: 'Verificado',
+  VERIFICADO: 'Verificada: asociación revisada manualmente',
   ALTA: 'Alta: el proceso menciona el código de vía y es de esta provincia',
   MEDIA: 'Media',
   REVISAR: 'Revisar: coincidencia solo por el nombre de la vía',
   SIN_CODIGO: 'Sin código de contrato',
 };
 
+const TEXTO_FUENTE: Record<NonNullable<Obra['fuente']>, string> = {
+  SERCOP: 'Contrato del SERCOP',
+  CATALOGO: 'Catálogo de obras',
+};
+
+function textoFuente(obra: Obra): string {
+  if (!obra.fuente) return SIN_INFORMACION;
+  // Obra del catálogo unida a un contrato del SERCOP (mismo código de contrato).
+  if (obra.fuente === 'CATALOGO' && obra.estado_cruce !== null) {
+    return 'Catálogo de obras y contrato del SERCOP';
+  }
+  return TEXTO_FUENTE[obra.fuente];
+}
+
+function datosObra(obra: Obra): Array<[string, string | Node]> {
+  const pares: Array<[string, string | Node]> = [];
+  if (obra.codigo_obra || obra.fuente === 'CATALOGO') {
+    pares.push(['Código de obra', textoOSinInfo(obra.codigo_obra)]);
+  }
+  pares.push(
+    ['Fuente', textoFuente(obra)],
+    ['Año', obra.anio === null ? SIN_INFORMACION : String(obra.anio)],
+    ['Tipo', textoOSinInfo(obra.tipo)],
+  );
+  if (obra.zona) pares.push(['Zona', obra.zona]);
+  if (obra.longitud_km !== null) pares.push(['Longitud de la obra', formatearKm(obra.longitud_km)]);
+  if (obra.coordenada) {
+    pares.push([
+      'Ubicación',
+      `${formatearNumero(obra.coordenada.lat, 5)}, ${formatearNumero(obra.coordenada.lng, 5)}`,
+    ]);
+  }
+  pares.push(
+    ['Estado', textoOSinInfo(obra.estado_obra)],
+    ['Monto', formatearMonto(obra.monto_contrato)],
+    ['Contratista', textoOSinInfo(obra.contratista)],
+    ['Código de contrato', textoOSinInfo(obra.codigo_contrato)],
+  );
+  if (obra.estado_cruce) pares.push(['Coincidencia', TEXTO_CRUCE[obra.estado_cruce]]);
+  pares.push(['Respaldo', nodoEnlace(obra.link)]);
+  return pares;
+}
+
 function nodoObra(obra: Obra): HTMLLIElement {
   const elemento = crear('li', 'ficha-obra');
   elemento.append(crear('p', 'ficha-obra-nombre', textoOSinInfo(obra.nombre)));
   if (obra.descripcion) elemento.append(crear('p', 'ficha-obra-descripcion', obra.descripcion));
-  elemento.append(
-    listaDatos([
-      ['Año', obra.anio === null ? SIN_INFORMACION : String(obra.anio)],
-      ['Tipo', textoOSinInfo(obra.tipo)],
-      ['Estado', textoOSinInfo(obra.estado_obra)],
-      ['Monto', formatearMonto(obra.monto_contrato)],
-      ['Contratista', textoOSinInfo(obra.contratista)],
-      ['Código de contrato', textoOSinInfo(obra.codigo_contrato)],
-      ['Coincidencia', obra.estado_cruce ? TEXTO_CRUCE[obra.estado_cruce] : SIN_INFORMACION],
-      ['Respaldo', nodoEnlace(obra.link)],
-    ]),
-  );
+  elemento.append(listaDatos(datosObra(obra)));
   return elemento;
+}
+
+/** Ficha de una obra con ubicación propia (marcador en el mapa), con el tramo al que pertenece. */
+export function crearFichaObra(obra: Obra, ruta: Ruta): HTMLElement {
+  const ficha = crear('article', 'ficha');
+  ficha.append(
+    crear('h3', 'ficha-titulo', textoOSinInfo(obra.nombre)),
+    crear(
+      'p',
+      'ficha-obra-descripcion',
+      `${textoOSinInfo(ruta.codigo_via)} · ${textoOSinInfo(ruta.nombre)} · ${textoOSinInfo(ruta.provincia)}`,
+    ),
+  );
+  if (obra.descripcion) ficha.append(crear('p', 'ficha-obra-descripcion', obra.descripcion));
+  ficha.append(listaDatos(datosObra(obra)));
+  return ficha;
 }
 
 /** Ficha completa de la ruta. trazado = null indica que la ruta no tiene ubicación. */

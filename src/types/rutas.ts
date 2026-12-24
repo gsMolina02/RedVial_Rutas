@@ -3,11 +3,15 @@
  * normaliza a estas estructuras: los campos ausentes quedan como null.
  */
 
-export const TIPOS_OBRA = ['PUENTE', 'CARRETERA', 'VIA', 'AEROPUERTO'] as const;
+export const TIPOS_OBRA = ['PUENTE', 'CARRETERA', 'VIA', 'AEROPUERTO', 'OTRO'] as const;
 export type TipoObra = (typeof TIPOS_OBRA)[number];
 
 export const ESTADOS_CRUCE = ['VERIFICADO', 'ALTA', 'MEDIA', 'REVISAR', 'SIN_CODIGO'] as const;
 export type EstadoCruce = (typeof ESTADOS_CRUCE)[number];
+
+/** De dónde viene la obra: contratos del SERCOP o el catálogo de obras importado desde Excel. */
+export const FUENTES_OBRA = ['SERCOP', 'CATALOGO'] as const;
+export type FuenteObra = (typeof FUENTES_OBRA)[number];
 
 export interface Coordenada {
   lat: number;
@@ -21,6 +25,8 @@ export interface Extremo {
 }
 
 export interface Obra {
+  /** Código de la obra en el catálogo; el SERCOP no publica este código. */
+  codigo_obra: string | null;
   nombre: string | null;
   descripcion: string | null;
   anio: number | null;
@@ -31,6 +37,13 @@ export interface Obra {
   codigo_contrato: string | null;
   estado_cruce: EstadoCruce | null;
   link: string | null;
+  /** Zona administrativa indicada por el catálogo (por ejemplo, "Zona 3"). */
+  zona: string | null;
+  /** Longitud de la obra en km, si el catálogo la informa. */
+  longitud_km: number | null;
+  /** Ubicación puntual de la obra (por ejemplo, un puente), si se conoce. */
+  coordenada: Coordenada | null;
+  fuente: FuenteObra | null;
 }
 
 export interface Ruta {

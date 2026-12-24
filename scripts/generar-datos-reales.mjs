@@ -30,10 +30,30 @@ const BUSQUEDAS = [
 
 // Las 24 provincias (misma lista que src/lib/provincias.ts).
 const PROVINCIAS = [
-  'AZUAY', 'BOLÍVAR', 'CAÑAR', 'CARCHI', 'CHIMBORAZO', 'COTOPAXI', 'EL ORO', 'ESMERALDAS',
-  'GALÁPAGOS', 'GUAYAS', 'IMBABURA', 'LOJA', 'LOS RÍOS', 'MANABÍ', 'MORONA SANTIAGO', 'NAPO',
-  'ORELLANA', 'PASTAZA', 'PICHINCHA', 'SANTA ELENA', 'SANTO DOMINGO DE LOS TSÁCHILAS',
-  'SUCUMBÍOS', 'TUNGURAHUA', 'ZAMORA CHINCHIPE',
+  'AZUAY',
+  'BOLÍVAR',
+  'CAÑAR',
+  'CARCHI',
+  'CHIMBORAZO',
+  'COTOPAXI',
+  'EL ORO',
+  'ESMERALDAS',
+  'GALÁPAGOS',
+  'GUAYAS',
+  'IMBABURA',
+  'LOJA',
+  'LOS RÍOS',
+  'MANABÍ',
+  'MORONA SANTIAGO',
+  'NAPO',
+  'ORELLANA',
+  'PASTAZA',
+  'PICHINCHA',
+  'SANTA ELENA',
+  'SANTO DOMINGO DE LOS TSÁCHILAS',
+  'SUCUMBÍOS',
+  'TUNGURAHUA',
+  'ZAMORA CHINCHIPE',
 ];
 
 /* ---------- Utilidades ---------- */
@@ -90,7 +110,8 @@ async function obtenerProvincias() {
   }
   const geojson = JSON.parse(readFileSync(PROVINCIAS_GEOJSON, 'utf8'));
   return geojson.features.map((f) => {
-    const poligonos = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
+    const poligonos =
+      f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
     const todos = poligonos.flat(2);
     return {
       nombre: provinciaCanonica(f.properties.shapeName),
@@ -130,21 +151,58 @@ function provinciaDePunto(provincias, lat, lng) {
   return null;
 }
 
+/**
+ * Provincia de un segmento: la de su punto medio; si cae fuera de todas (estuarios, costa,
+ * fronteras), la del primer vértice que esté dentro de alguna; si ninguno lo está, la
+ * provincia con el vértice de límite más cercano al punto medio.
+ */
+function provinciaDeSegmento(provincias, linea) {
+  const [lat, lng] = linea[Math.floor(linea.length / 2)];
+  const directa = provinciaDePunto(provincias, lat, lng);
+  if (directa) return directa;
+  for (const [latV, lngV] of linea) {
+    const provincia = provinciaDePunto(provincias, latV, lngV);
+    if (provincia) return provincia;
+  }
+  let mejor = null;
+  let menor = Infinity;
+  for (const p of provincias) {
+    for (const [exterior] of p.poligonos) {
+      for (const [x, y] of exterior) {
+        const d = (x - lng) ** 2 + (y - lat) ** 2;
+        if (d < menor) {
+          menor = d;
+          mejor = p.nombre;
+        }
+      }
+    }
+  }
+  return mejor;
+}
+
 /* ---------- Tramos por vía y provincia ---------- */
 
 function construirTramos(provincias) {
   const segmentos = JSON.parse(readFileSync(SEGMENTOS, 'utf8'));
   const tramos = new Map();
   for (const segmento of segmentos) {
-    const [lat, lng] = segmento.linea[Math.floor(segmento.linea.length / 2)];
-    const provincia = provinciaDePunto(provincias, lat, lng);
+    const provincia = provinciaDeSegmento(provincias, segmento.linea);
     for (const codigo of segmento.codigos) {
       const clave = `${codigo}|${provincia ?? ''}`;
-      const tramo = tramos.get(clave) ?? { codigo, provincia, largo: 0, lineas: [], nombres: new Map() };
+      const tramo = tramos.get(clave) ?? {
+        codigo,
+        provincia,
+        largo: 0,
+        lineas: [],
+        nombres: new Map(),
+      };
       tramo.largo += segmento.largo_km;
       tramo.lineas.push(segmento.linea);
       if (segmento.nombre) {
-        tramo.nombres.set(segmento.nombre, (tramo.nombres.get(segmento.nombre) ?? 0) + segmento.largo_km);
+        tramo.nombres.set(
+          segmento.nombre,
+          (tramo.nombres.get(segmento.nombre) ?? 0) + segmento.largo_km,
+        );
       }
       tramos.set(clave, tramo);
     }
@@ -187,7 +245,8 @@ const PATRON_ENTIDAD = /\bmtop\b|\bmit\b|ministerio de transporte|ministerio de 
 const PATRON_OBRA_VIAL =
   /\b(via|vias|vial|viales|carretera|carreteras|puente|puentes|calzada|asfalt\w*|rehabilitacion|talud\w*|derrumbe\w*|alcantarill\w*|senaliz\w*|tramo|tramos|bacheo|pavimento|troncal|panamericana|paso lateral)\b/;
 const PATRON_CODIGO = /\be\s?-?\s?(\d{1,3}[a-c]?)\b/g;
-const PREFIJOS_NOMBRE = /^(via|avenida|av|carretera|troncal de la|troncal del|troncal|calle|autopista|paso lateral de|paso lateral|ruta del|ruta de la)\s+/;
+const PREFIJOS_NOMBRE =
+  /^(via|avenida|av|carretera|troncal de la|troncal del|troncal|calle|autopista|paso lateral de|paso lateral|ruta del|ruta de la)\s+/;
 
 /** Partes distintivas de los nombres de un tramo (por ejemplo "narupa loreto"). */
 function nombresDistintivos(nombres) {
@@ -205,7 +264,9 @@ function tipoDeObra(texto) {
 }
 
 function recortar(texto, maximo) {
-  const limpio = String(texto ?? '').replace(/\s+/g, ' ').trim();
+  const limpio = String(texto ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
   return limpio.length > maximo ? `${limpio.slice(0, maximo - 3).trimEnd()}...` : limpio;
 }
 
@@ -230,6 +291,7 @@ function crearObra(registro, coincidencia) {
     codigo_contrato: registro.ocid.replace(/^ocds-[a-z0-9]+-/, ''),
     estado_cruce: coincidencia.startsWith('por código') ? 'ALTA' : 'REVISAR',
     link: `${PAGINA_SERCOP}${encodeURIComponent(registro.ocid)}`,
+    fuente: 'SERCOP',
   };
 }
 
@@ -279,6 +341,43 @@ function asociarContratos(tramos, registros) {
   return { viales, asociados };
 }
 
+/* ---------- Correcciones manuales ---------- */
+
+const CORRECCIONES = new URL('./correcciones-asociaciones.json', import.meta.url);
+
+/** Aplica scripts/correcciones-asociaciones.json: confirma (VERIFICADO) o descarta asociaciones. */
+function aplicarCorrecciones(tramos) {
+  if (!existsSync(CORRECCIONES)) return { confirmadas: 0, descartadas: 0 };
+  const { confirmar = [], descartar = [] } = JSON.parse(readFileSync(CORRECCIONES, 'utf8'));
+  const coincide = (regla, tramo, obra) =>
+    regla.codigo_contrato === obra.codigo_contrato &&
+    (!regla.codigo_via || regla.codigo_via === tramo.codigo) &&
+    (!regla.provincia || regla.provincia === tramo.provincia);
+  let confirmadas = 0;
+  let descartadas = 0;
+  for (const tramo of tramos) {
+    if (!tramo.obras) continue;
+    tramo.obras = tramo.obras.filter((obra) => {
+      if (descartar.some((regla) => coincide(regla, tramo, obra))) {
+        descartadas += 1;
+        return false;
+      }
+      return true;
+    });
+    for (const obra of tramo.obras) {
+      if (confirmar.some((regla) => coincide(regla, tramo, obra))) {
+        obra.estado_cruce = 'VERIFICADO';
+        obra.descripcion = obra.descripcion.replace(
+          /; revisar\.$/,
+          '; asociación revisada manualmente.',
+        );
+        confirmadas += 1;
+      }
+    }
+  }
+  return { confirmadas, descartadas };
+}
+
 /* ---------- Salida ---------- */
 
 const slug = (texto) => normalizar(texto).replace(/\s+/g, '-');
@@ -295,11 +394,13 @@ if (!existsSync(SEGMENTOS)) {
 
 const provincias = await obtenerProvincias();
 const sinNombre = provincias.filter((p) => !p.nombre).map((p) => p.original);
-if (sinNombre.length > 0) process.stdout.write(`Provincias sin equivalencia: ${sinNombre.join(', ')}\n`);
+if (sinNombre.length > 0)
+  process.stdout.write(`Provincias sin equivalencia: ${sinNombre.join(', ')}\n`);
 
 const tramos = construirTramos(provincias);
 const registros = await descargarSercop();
 const { viales, asociados } = asociarContratos(tramos, registros);
+const { confirmadas, descartadas } = aplicarCorrecciones(tramos);
 
 const rutas = tramos
   .sort(
@@ -323,7 +424,7 @@ writeFileSync(
   JSON.stringify({
     actualizado: new Date().toISOString().slice(0, 10),
     fuente:
-      'Tramos: OpenStreetMap (ODbL) por provincia según geoBoundaries (CC0). Obras: datos abiertos del SERCOP (CC BY 3.0 EC), asociadas automáticamente por código o nombre de vía y provincia.',
+      'Tramos: OpenStreetMap (ODbL) por provincia según geoBoundaries (CC0). Obras: datos abiertos del SERCOP (CC BY 3.0 EC), asociadas automáticamente por código o nombre de vía y provincia, con revisión manual de los casos dudosos.',
     rutas,
   }),
 );
@@ -331,5 +432,5 @@ writeFileSync(
 const conObras = rutas.filter((r) => r.obras.length > 0).length;
 process.stdout.write(
   `Guardado ${SALIDA}: ${rutas.length} tramos, ${conObras} con obras. ` +
-    `Procesos del SERCOP: ${registros.length} descargados, ${viales} viales del MTOP/MIT, ${asociados} asociados a tramos.\n`,
+    `Procesos del SERCOP: ${registros.length} descargados, ${viales} viales del MTOP/MIT, ${asociados} asociados a tramos. Correcciones manuales: ${confirmadas} confirmadas, ${descartadas} descartadas.\n`,
 );

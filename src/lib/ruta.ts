@@ -20,10 +20,17 @@ export function estadoRuta(ruta: Ruta): EstadoRuta {
   return ruta.obras.some(obraTieneCodigo) ? 'con-codigo' : 'sin-codigo';
 }
 
+/** Obras con ubicación propia (coordenadas) de los tramos indicados, con su tramo. */
+export function obrasUbicadas(rutas: Ruta[]): Array<{ obra: Obra; ruta: Ruta }> {
+  return rutas.flatMap((ruta) =>
+    ruta.obras.filter((obra) => obra.coordenada !== null).map((obra) => ({ obra, ruta })),
+  );
+}
+
 export const ETIQUETA_ESTADO: Record<EstadoRuta, string> = {
-  'con-codigo': 'Con obras con código',
-  'sin-codigo': 'Con obras sin código',
-  'sin-obras': 'Sin obras',
+  'con-codigo': 'Con obras (con contrato)',
+  'sin-codigo': 'Con obras (sin contrato)',
+  'sin-obras': 'Sin obras registradas',
 };
 
 /**

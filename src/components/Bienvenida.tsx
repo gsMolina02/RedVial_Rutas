@@ -4,7 +4,7 @@ import { useVistaStore } from '../store/vistaStore';
 const PASOS = [
   [
     'Filtre',
-    'Elija un código de vía en el panel de la izquierda. En "Más filtros" puede afinar por provincia, nombre, año u obra.',
+    'Elija un código de vía, busque por nombre de obra o elija una zona administrativa. Las listas se ajustan entre sí y en "Más filtros" puede afinar por provincia, año o tipo de obra.',
   ],
   [
     'Explore',

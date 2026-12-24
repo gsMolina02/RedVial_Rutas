@@ -8,6 +8,7 @@ import { useFiltrosStore } from '../../store/filtrosStore';
 import { useVistaStore } from '../../store/vistaStore';
 import type { RedReferencia } from '../../types/redReferencia';
 import type { Coordenada, Ruta, Trazado } from '../../types/rutas';
+import { CapaObras } from './CapaObras';
 import { CapaRedReferencia } from './CapaRedReferencia';
 import { CapaRuta } from './CapaRuta';
 
@@ -222,6 +223,7 @@ export function MapaRutas({ rutas, todasLasRutas, trazados, red }: Props) {
         />
       ))}
       <EnfoqueSeleccion registro={registro} />
+      <CapaObras rutas={rutas} />
       <CapaUbicacion />
     </MapContainer>
   );

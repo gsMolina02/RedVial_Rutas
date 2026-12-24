@@ -8,8 +8,9 @@ import {
   type SortingFn,
   type SortingState,
 } from '@tanstack/react-table';
-import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { descargarCsv, generarCsv, obrasParaExportar } from '../lib/exportarObras';
 import { SIN_INFORMACION, formatearNumero, textoOSinInfo } from '../lib/formato';
 import { estadoRuta, tieneUbicacion } from '../lib/ruta';
 import { sugerirFiltrosAQuitar } from '../lib/sugerencias';
@@ -145,6 +146,15 @@ export function TablaRutas({
     [rutas.length, todasLasRutas, filtros],
   );
   const [orden, setOrden] = useState<SortingState>([]);
+  const obrasExportables = useMemo(
+    () => (sinFiltros ? [] : obrasParaExportar(rutas, filtros)),
+    [sinFiltros, rutas, filtros],
+  );
+
+  function exportar() {
+    const fecha = new Date().toISOString().slice(0, 10);
+    descargarCsv(generarCsv(obrasExportables), `obras-red-vial-${fecha}.csv`);
+  }
 
   const filas = useMemo<FilaRuta[]>(
     () =>
@@ -188,6 +198,21 @@ export function TablaRutas({
         <p role="status" className="text-sm tabular-nums text-tinta-suave">
           {formatearNumero(rutas.length)} de {formatearNumero(totalRutas)} rutas
         </p>
+        <button
+          type="button"
+          className="boton ml-auto h-8"
+          onClick={exportar}
+          disabled={obrasExportables.length === 0}
+          title="Descarga en un archivo CSV (se abre con Excel) las obras de los tramos filtrados"
+        >
+          <Download size={14} aria-hidden="true" />
+          Exportar obras
+          {obrasExportables.length > 0 && (
+            <span className="tabular-nums text-tinta-tenue">
+              ({formatearNumero(obrasExportables.length)})
+            </span>
+          )}
+        </button>
       </div>
 
       {sinFiltros ? (

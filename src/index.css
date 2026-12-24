@@ -97,6 +97,17 @@
   .ficha a {
     @apply font-medium text-acento underline underline-offset-2 hover:text-acento-oscuro;
   }
+
+  /* Marcadores de obras con ubicación: círculo blanco con borde oscuro; puentes en cuadrado oscuro. */
+  .marcador-obra {
+    @apply rounded-full border-2 border-tinta bg-superficie;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.9);
+  }
+
+  .marcador-puente {
+    @apply rounded-sm border-superficie bg-tinta;
+    box-shadow: 0 0 0 1px theme('colors.tinta.DEFAULT');
+  }
 }
 
 /* Ajustes de Leaflet para que coincida con el resto de la interfaz */

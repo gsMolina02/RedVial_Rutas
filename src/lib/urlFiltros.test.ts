@@ -11,6 +11,8 @@ describe('urlFiltros', () => {
     const filtros: Filtros = {
       provincias: ['ORELLANA', 'SANTO DOMINGO DE LOS TSÁCHILAS'],
       codigoVia: 'E45A',
+      zona: '3',
+      obra: 'puente Pelileo',
       texto: 'puente & río',
       longitudMin: 5,
       longitudMax: 20.5,
@@ -25,7 +27,7 @@ describe('urlFiltros', () => {
   });
 
   it('ignora valores no válidos', () => {
-    const filtros = leerFiltrosDeUrl('?kmMin=abc&obras=talvez&tipo=TUNEL&anio=20.5');
+    const filtros = leerFiltrosDeUrl('?kmMin=abc&obras=talvez&tipo=TUNEL&anio=20.5&zona=12');
     expect(filtros).toEqual(FILTROS_INICIALES);
   });
 });

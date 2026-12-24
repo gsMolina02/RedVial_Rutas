@@ -1,4 +1,4 @@
-import { CircleHelp, SlidersHorizontal } from 'lucide-react';
+import { CircleHelp, FileSpreadsheet, SlidersHorizontal } from 'lucide-react';
 import { describirFiltrosActivos } from '../lib/filtrosActivos';
 import { useFiltrosStore } from '../store/filtrosStore';
 import { useVistaStore } from '../store/vistaStore';
@@ -15,6 +15,7 @@ export function BarraSuperior({ mostrarBotonFiltros }: Props) {
   const abrirPanelFiltros = useVistaStore((s) => s.abrirPanelFiltros);
   const panelAbierto = useVistaStore((s) => s.panelFiltrosAbierto);
   const mostrarAyuda = useVistaStore((s) => s.mostrarAyuda);
+  const abrirCatalogo = useVistaStore((s) => s.abrirCatalogo);
   const cantidadFiltros = useFiltrosStore((s) => describirFiltrosActivos(s.filtros).length);
   return (
     <header className="flex h-12 shrink-0 items-center gap-3 border-b border-borde bg-superficie px-4">
@@ -27,6 +28,11 @@ export function BarraSuperior({ mostrarBotonFiltros }: Props) {
       </p>
       {mostrarBotonFiltros && (
         <div className="ml-auto flex items-center gap-2">
+          <button type="button" className="boton" onClick={abrirCatalogo}>
+            <FileSpreadsheet size={16} aria-hidden="true" />
+            <span className="hidden sm:inline">Catálogo de obras</span>
+            <span className="sr-only sm:hidden">Catálogo de obras</span>
+          </button>
           <button type="button" className="boton" onClick={mostrarAyuda}>
             <CircleHelp size={16} aria-hidden="true" />
             <span className="hidden sm:inline">Ayuda</span>

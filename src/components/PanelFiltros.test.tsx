@@ -29,7 +29,7 @@ describe('PanelFiltros', () => {
   it('ofrece "Sin código de vía" cuando hay tramos sin código', () => {
     render(<PanelFiltros opciones={opciones} rutas={rutas} red={null} />);
     const selector = screen.getByLabelText('Código de vía');
-    expect(selector).toHaveDisplayValue('Todos');
+    expect(selector).toHaveDisplayValue('Todas las vías');
     expect(screen.getByRole('option', { name: 'Sin código de vía' })).toBeInTheDocument();
   });
 

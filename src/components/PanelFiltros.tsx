@@ -1,6 +1,7 @@
 import { ChevronRight, Search, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { opcionesDeObra, type OpcionesFiltro } from '../lib/opcionesFiltro';
+import { formatearNumero } from '../lib/formato';
+import { opcionesDeObra, opcionesSincronizadas, type OpcionesFiltro } from '../lib/opcionesFiltro';
 import { resumirVia } from '../lib/resumenVia';
 import { useFiltrosStore } from '../store/filtrosStore';
 import { useVistaStore } from '../store/vistaStore';
@@ -20,8 +21,8 @@ interface Props {
 
 const OPCIONES_OBRAS = [
   ['todos', 'Todas'],
-  ['con', 'Con obras'],
-  ['sin', 'Sin obras'],
+  ['con', 'Con obras registradas'],
+  ['sin', 'Sin obras registradas'],
 ] as const satisfies ReadonlyArray<readonly [OpcionTriple, string]>;
 
 const OPCIONES_CODIGO = [
@@ -93,17 +94,40 @@ export function PanelFiltros({ opciones, rutas, red }: Props) {
     [filtros.codigoVia, rutas, red],
   );
   const opcionesObra = useMemo(() => opcionesDeObra(rutas, filtros), [rutas, filtros]);
+  // Listas sincronizadas: cada opción cuenta los tramos que quedarían con los demás filtros.
+  const sincronizadas = useMemo(
+    () =>
+      opcionesSincronizadas(
+        rutas,
+        filtros,
+        (red?.vias ?? []).map((via) => via.codigo),
+      ),
+    [rutas, filtros, red],
+  );
 
+  const cantidad = (n: number) => (n === 1 ? '1 tramo' : `${formatearNumero(n)} tramos`);
   const opcionesVia = [
-    { valor: '', texto: 'Todos' },
+    { valor: '', texto: 'Todas las vías' },
     ...(opciones.hayTramosSinCodigoVia
       ? [{ valor: CODIGO_VIA_AUSENTE, texto: 'Sin código de vía' }]
       : []),
-    ...opciones.codigosVia.map((codigo) => ({
+    ...sincronizadas.codigosVia.map(({ codigo, cantidad: n }) => ({
       valor: codigo,
-      texto: nombresVia.has(codigo) ? `${codigo} - ${nombresVia.get(codigo)}` : codigo,
+      texto: `${nombresVia.has(codigo) ? `${codigo} - ${nombresVia.get(codigo)}` : codigo}${
+        n > 0 ? ` (${cantidad(n)})` : ''
+      }`,
     })),
   ];
+  const opcionesZona = [
+    { valor: '', texto: 'Todas las zonas' },
+    ...sincronizadas.zonas.map((zona) => ({
+      valor: zona.id,
+      texto: `${zona.nombre} (${cantidad(zona.cantidad)})`,
+    })),
+  ];
+  const notaZona = filtros.zona
+    ? sincronizadas.zonas.find((zona) => zona.id === filtros.zona)?.nota
+    : null;
 
   return (
     <>
@@ -148,10 +172,59 @@ export function PanelFiltros({ opciones, rutas, red }: Props) {
                 onCambiar={(valor) => actualizar('codigoVia', valor)}
               />
               <p className="mt-1 text-xs text-tinta-tenue">
-                Elija una vía para ver sus tramos, obras y contratos.
+                Elija una vía para ver sus tramos, obras y contratos. Las listas solo muestran
+                opciones con resultados según los demás filtros.
               </p>
             </div>
             {resumenVia && <FichaViaSeleccionada resumen={resumenVia} />}
+            <div>
+              <label htmlFor="filtro-obra" className="etiqueta">
+                Nombre de obra
+              </label>
+              <div className="relative">
+                <Search
+                  size={16}
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-tinta-tenue"
+                />
+                <input
+                  id="filtro-obra"
+                  type="text"
+                  className="campo px-8"
+                  placeholder="Ej.: puente, bacheo, Pelileo"
+                  value={filtros.obra}
+                  onChange={(e) => actualizar('obra', e.target.value)}
+                  aria-describedby="ayuda-obra"
+                />
+                {filtros.obra !== '' && (
+                  <button
+                    type="button"
+                    onClick={() => actualizar('obra', '')}
+                    aria-label="Borrar nombre de obra"
+                    className="absolute right-1 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded text-tinta-tenue hover:bg-hundido hover:text-tinta"
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <p id="ayuda-obra" className="mt-1 text-xs text-tinta-tenue">
+                Busca en el nombre y el código de la obra. No necesita datos del contrato.
+              </p>
+            </div>
+            <div>
+              <CampoSeleccion
+                id="filtro-zona"
+                etiqueta="Zona administrativa"
+                valor={filtros.zona ?? ''}
+                opciones={opcionesZona}
+                onCambiar={(valor) => actualizar('zona', valor === '' ? null : valor)}
+              />
+              <p className="mt-1 text-xs text-tinta-tenue">
+                {notaZona
+                  ? `${notaZona}. Los tramos se agrupan por provincia.`
+                  : 'Zonas de planificación, como las subsecretarías zonales del MTOP/MIT.'}
+              </p>
+            </div>
           </section>
 
           <details
@@ -207,7 +280,7 @@ export function PanelFiltros({ opciones, rutas, red }: Props) {
                   </p>
                 </div>
                 <FiltroProvincias
-                  provincias={opciones.provincias}
+                  provincias={sincronizadas.provincias}
                   seleccionadas={filtros.provincias}
                   onAlternar={alternarProvincia}
                 />

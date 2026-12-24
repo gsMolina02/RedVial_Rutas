@@ -1,7 +1,9 @@
-import type { Filtros } from '../types/filtros';
+import { CODIGO_VIA_AUSENTE, type Filtros } from '../types/filtros';
 import type { Ruta, TipoObra } from '../types/rutas';
 import { aplicarFiltros, normalizarTexto } from './aplicarFiltros';
+import { hayFiltrosActivos } from './filtrosActivos';
 import { PROVINCIAS_ECUADOR } from './provincias';
+import { ZONAS, provinciaEnZona } from './zonas';
 import { TIPOS_OBRA } from '../types/rutas';
 
 /** Valores disponibles en los controles de filtro, generados a partir de los datos. */
@@ -78,5 +80,67 @@ export function opcionesDeObra(
   return {
     anios: [...anios].sort((a, b) => b - a),
     tipos: TIPOS_OBRA.filter((tipo) => tipos.has(tipo)),
+  };
+}
+
+export interface OpcionesSincronizadas {
+  /** Las 24 provincias con los tramos que quedarían al elegir cada una. */
+  provincias: Array<{ nombre: string; cantidad: number }>;
+  zonas: Array<{ id: string; nombre: string; nota: string | null; cantidad: number }>;
+  codigosVia: Array<{ codigo: string; cantidad: number }>;
+}
+
+/**
+ * Filtros sincronizados: cada lista muestra cuántos tramos quedarían con esa opción y con
+ * todos los demás filtros aplicados. Así, al elegir una provincia o una zona, la lista de vías
+ * muestra solo las vías que pasan por ahí, y al elegir una vía, las provincias por las que pasa.
+ *
+ * codigosRed: códigos de la red de referencia. Sin otros filtros se listan todos, para poder
+ * resaltar en el mapa una vía completa aunque no tenga tramos cargados.
+ */
+export function opcionesSincronizadas(
+  rutas: Ruta[],
+  filtros: Filtros,
+  codigosRed: string[] = [],
+): OpcionesSincronizadas {
+  const porProvincia = new Map<string, number>(
+    PROVINCIAS_ECUADOR.map((nombre) => [normalizarTexto(nombre), 0]),
+  );
+  for (const ruta of aplicarFiltros(rutas, { ...filtros, provincias: [] })) {
+    if (!ruta.provincia) continue;
+    const clave = normalizarTexto(ruta.provincia);
+    porProvincia.set(clave, (porProvincia.get(clave) ?? 0) + 1);
+  }
+
+  const sinZona = aplicarFiltros(rutas, { ...filtros, zona: null });
+  const zonas = ZONAS.map((zona) => ({
+    id: zona.id,
+    nombre: zona.nombre,
+    nota: zona.nota ?? null,
+    cantidad: sinZona.filter((ruta) => provinciaEnZona(ruta.provincia, zona.id)).length,
+  }));
+
+  const sinVia = { ...filtros, codigoVia: '' };
+  const porCodigo = new Map<string, number>();
+  for (const ruta of aplicarFiltros(rutas, sinVia)) {
+    if (ruta.codigo_via) porCodigo.set(ruta.codigo_via, (porCodigo.get(ruta.codigo_via) ?? 0) + 1);
+  }
+  const sinOtrosFiltros = !hayFiltrosActivos({ ...sinVia, mostrarTodos: false });
+  if (sinOtrosFiltros) {
+    for (const codigo of codigosRed) if (!porCodigo.has(codigo)) porCodigo.set(codigo, 0);
+  }
+  if (filtros.codigoVia !== '' && filtros.codigoVia !== CODIGO_VIA_AUSENTE) {
+    if (!porCodigo.has(filtros.codigoVia)) porCodigo.set(filtros.codigoVia, 0);
+  }
+
+  return {
+    provincias: PROVINCIAS_ECUADOR.map((nombre) => ({
+      nombre,
+      cantidad: porProvincia.get(normalizarTexto(nombre)) ?? 0,
+    })).sort((a, b) => compararEs(a.nombre, b.nombre)),
+    zonas,
+    codigosVia: [...porCodigo]
+      .map(([codigo, cantidad]) => ({ codigo, cantidad }))
+      .sort((a, b) => compararEs(a.codigo, b.codigo)),
   };
 }
