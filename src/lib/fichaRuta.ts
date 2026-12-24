@@ -1,4 +1,4 @@
-import type { EstadoCruce, Obra, Ruta, Trazado } from '../types/rutas';
+import type { EstadoCruce, EstadoRuta, EvaluacionVial, Obra, Ruta, Trazado } from '../types/rutas';
 import { enlaceSeguro } from './enlaces';
 import {
   SIN_INFORMACION,
@@ -7,6 +7,8 @@ import {
   formatearNumero,
   textoOSinInfo,
 } from './formato';
+import { ETIQUETA_ESTADO, estadoRuta } from './ruta';
+import { COLORES } from './tokens';
 
 /*
  * Ficha de una ruta construida con nodos DOM y textContent (nunca innerHTML),
@@ -48,6 +50,32 @@ function nodoEnlace(link: string | null): string | Node {
   enlace.title = url;
   enlace.append(crear('span', 'sr-only', ' (se abre en una pestaña nueva)'));
   return enlace;
+}
+
+/** Estado de la vía con su muestra de color, para no depender solo del color. */
+function nodoEstado(estado: EstadoRuta): HTMLElement {
+  const contenedor = crear('span', 'ficha-estado');
+  const muestra = crear('span', 'ficha-estado-muestra');
+  muestra.setAttribute('aria-hidden', 'true');
+  muestra.style.backgroundColor = COLORES.estado[estado];
+  contenedor.append(muestra, document.createTextNode(ETIQUETA_ESTADO[estado]));
+  return contenedor;
+}
+
+function nodoEvaluacion(evaluacion: EvaluacionVial): HTMLLIElement {
+  const elemento = crear('li', 'ficha-obra');
+  elemento.append(crear('p', 'ficha-obra-nombre', evaluacion.segmento));
+  const pares: Array<[string, string | Node]> = [['Estado', nodoEstado(evaluacion.estado)]];
+  if (evaluacion.codigo_via) pares.push(['Código de vía', evaluacion.codigo_via]);
+  pares.push(['Longitud', formatearKm(evaluacion.longitud_km)]);
+  if (evaluacion.clasificacion) pares.push(['Clasificación', evaluacion.clasificacion]);
+  if (evaluacion.tipo_calzada) pares.push(['Calzada', evaluacion.tipo_calzada]);
+  if (evaluacion.carriles !== null) pares.push(['Carriles', String(evaluacion.carriles)]);
+  if (evaluacion.ancho_m !== null)
+    pares.push(['Ancho de calzada', `${formatearNumero(evaluacion.ancho_m, 1)} m`]);
+  if (evaluacion.codigo_obra) pares.push(['Código de obra', evaluacion.codigo_obra]);
+  elemento.append(listaDatos(pares));
+  return elemento;
 }
 
 function describirTrazado(trazado: Trazado | null): string {
@@ -107,6 +135,9 @@ function datosObra(obra: Obra): Array<[string, string | Node]> {
     ['Año', obra.anio === null ? SIN_INFORMACION : String(obra.anio)],
     ['Tipo', textoOSinInfo(obra.tipo)],
   );
+  if (obra.fuente === 'CATALOGO' || obra.estado_vial) {
+    pares.push(['Estado de la vía', nodoEstado(obra.estado_vial ?? 'sin-verificar')]);
+  }
   if (obra.zona) pares.push(['Zona', obra.zona]);
   if (obra.longitud_km !== null) pares.push(['Longitud de la obra', formatearKm(obra.longitud_km)]);
   if (obra.coordenada) {
@@ -162,12 +193,37 @@ export function crearFichaRuta(ruta: Ruta, trazado: Trazado | null): HTMLElement
         ruta.longitudAproximada ? 'Longitud aproximada (OpenStreetMap)' : 'Longitud oficial',
         formatearKm(ruta.longitud_km),
       ],
+      ['Estado de la vía', nodoEstado(estadoRuta(ruta))],
       ['Obras', String(ruta.obras.length)],
       ['Trazado', describirTrazado(trazado)],
     ]),
   );
   const aviso = trazado ? avisoRevision(ruta, trazado) : null;
   if (aviso) ficha.append(aviso);
+
+  ficha.append(crear('h4', 'ficha-subtitulo', 'Estado de la vía por segmento'));
+  if (ruta.evaluaciones.length === 0) {
+    ficha.append(
+      crear(
+        'p',
+        'ficha-vacia',
+        'Sin verificar: el catálogo de obras no informa el estado de este tramo.',
+      ),
+    );
+  } else {
+    if (ruta.evaluaciones.length > 1) {
+      ficha.append(
+        crear(
+          'p',
+          'ficha-obra-descripcion',
+          'El color del tramo muestra el estado más desfavorable de sus segmentos.',
+        ),
+      );
+    }
+    const lista = crear('ul', 'ficha-obras');
+    lista.append(...ruta.evaluaciones.map(nodoEvaluacion));
+    ficha.append(lista);
+  }
 
   ficha.append(crear('h4', 'ficha-subtitulo', 'Obras y contratos'));
   if (ruta.obras.length === 0) {
@@ -176,6 +232,26 @@ export function crearFichaRuta(ruta: Ruta, trazado: Trazado | null): HTMLElement
     const lista = crear('ol', 'ficha-obras');
     lista.append(...ruta.obras.map(nodoObra));
     ficha.append(lista);
+  }
+
+  if (ruta.obras_via.length > 0) {
+    const otras = crear('details', 'ficha-otras');
+    otras.append(
+      crear(
+        'summary',
+        'ficha-subtitulo',
+        `Otras obras de la vía ${textoOSinInfo(ruta.codigo_via)} (${ruta.obras_via.length})`,
+      ),
+      crear(
+        'p',
+        'ficha-obra-descripcion',
+        'El catálogo no indica su provincia y la vía cruza varias, por eso no se sabe en qué tramo están.',
+      ),
+    );
+    const lista = crear('ol', 'ficha-obras');
+    lista.append(...ruta.obras_via.map(nodoObra));
+    otras.append(lista);
+    ficha.append(otras);
   }
   return ficha;
 }

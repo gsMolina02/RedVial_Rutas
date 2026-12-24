@@ -94,6 +94,18 @@
     @apply mt-0.5 text-tinta-suave;
   }
 
+  .ficha-estado {
+    @apply inline-flex items-center gap-1.5;
+  }
+
+  .ficha-estado-muestra {
+    @apply inline-block h-[3px] w-4 shrink-0;
+  }
+
+  .ficha-otras > summary {
+    @apply cursor-pointer;
+  }
+
   .ficha a {
     @apply font-medium text-acento underline underline-offset-2 hover:text-acento-oscuro;
   }

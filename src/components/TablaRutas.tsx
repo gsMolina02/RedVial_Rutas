@@ -29,9 +29,10 @@ interface FilaRuta {
 const FILAS_POR_PAGINA = 50;
 const COLUMNAS_NUMERICAS = new Set(['longitud', 'obras']);
 const ORDEN_ESTADO: Record<EstadoRuta, number> = {
-  'con-codigo': 0,
-  'sin-codigo': 1,
-  'sin-obras': 2,
+  deteriorada: 0,
+  precaucion: 1,
+  bueno: 2,
+  'sin-verificar': 3,
 };
 
 const compararTexto: SortingFn<FilaRuta> = (a, b, columna) =>
@@ -75,9 +76,24 @@ const columnas = [
   }),
   ayudante.accessor((f) => f.ruta.obras.length, { id: 'obras', header: 'Obras' }),
   ayudante.accessor('estado', {
-    header: 'Estado',
+    header: 'Estado de la vía',
     sortingFn: (a, b) => ORDEN_ESTADO[a.original.estado] - ORDEN_ESTADO[b.original.estado],
-    cell: ({ getValue }) => <EtiquetaEstado estado={getValue()} />,
+    cell: ({ row }) => {
+      const segmentos = row.original.ruta.evaluaciones.length;
+      return (
+        <span className="inline-flex items-center gap-1.5">
+          <EtiquetaEstado estado={row.original.estado} />
+          {segmentos > 1 && (
+            <span
+              className="cursor-help whitespace-nowrap text-xs text-tinta-tenue"
+              title="El tramo tiene varios segmentos evaluados; se muestra el más desfavorable. El detalle está en la ficha."
+            >
+              ({segmentos} segmentos)
+            </span>
+          )}
+        </span>
+      );
+    },
   }),
 ];
 

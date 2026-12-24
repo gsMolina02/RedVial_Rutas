@@ -19,6 +19,7 @@ export function crearObra(cambios: Partial<Obra> = {}): Obra {
     longitud_km: null,
     coordenada: null,
     fuente: 'SERCOP',
+    estado_vial: null,
     ...cambios,
   };
 }
@@ -36,6 +37,8 @@ export function crearRuta(cambios: Partial<Ruta> = {}): Ruta {
     puntos_intermedios: [],
     obras: [],
     geometria: null,
+    evaluaciones: [],
+    obras_via: [],
     ...cambios,
   };
 }

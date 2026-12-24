@@ -3,9 +3,13 @@ import type { EstadoRuta, FuenteTrazado } from '../types/rutas';
 import type { IdMapaBase } from './mapasBase';
 import { COLORES } from './tokens';
 
-/** Grosor de línea: las rutas sin obras son algo más finas, como segunda pista visual además del color. */
+/**
+ * Grosor de línea como segunda pista visual además del color: los tramos sin verificar son más
+ * finos y los deteriorados más gruesos.
+ */
 function grosor(estado: EstadoRuta, resaltada: boolean): number {
-  return (estado === 'sin-obras' ? 3 : 4) + (resaltada ? 2 : 0);
+  const base = estado === 'sin-verificar' ? 3 : estado === 'deteriorada' ? 5 : 4;
+  return base + (resaltada ? 2 : 0);
 }
 
 /** Estilo de la línea de la ruta. Los trazados que no vienen de OSRM se dibujan punteados. */

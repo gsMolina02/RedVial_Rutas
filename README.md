@@ -60,13 +60,15 @@ Las descargas quedan en `datos-fuente/`; al volver a ejecutar el script solo se 
 
 El botón "Catálogo de obras" abre una ventana para cargar un catálogo de obras viales sin modificar el código:
 
-1. **Descargar plantilla**: un Excel con las columnas Código de obra, Nombre de obra, Tramo, Código de vía, Longitud (km), Provincia, Zona, Tipo de obra, Año, Latitud, Longitud geográfica, Código de contrato y Enlace. Son obligatorias Nombre de obra, Código de vía y Provincia.
+1. **Descargar plantilla**: un Excel con las columnas Código de obra, Nombre de obra, Tramo, Código de vía, Longitud (km), Provincia, Zona, Estado de la vía, Tramo oficial MIT, Código de vía MIT, Longitud oficial MIT (km), Clasificación vial, Tipo de calzada, Número de carriles, Ancho de calzada (m), Tipo de obra, Año, Latitud, Longitud geográfica, Código de contrato y Enlace. Son obligatorias Nombre de obra y Código de vía. También se aceptan los encabezados del catálogo del MTOP/MIT (`CODIGO_OBRA`, `NOMBRE_OBRA`, `NOMBRE_TRAMO`, `RED VIAL_ubicación`, `ESTADO_VIAL`, `TRAMO_OFICIAL_MIT`, `RVE_MIT`, `PROVINCIA_MIT`, `ZONA_MIT`...) y sus valores `SIN_DATO`, `POR_VALIDAR`, `SIN_VERIFICAR` y `NO_APLICA`.
 2. **Importar Excel**: el archivo (.xlsx, hasta 10 MB y 20.000 filas) se lee en el navegador y no se envía a ningún servidor. Cada fila se valida; las filas con errores se omiten y se explica el motivo (por ejemplo, `Fila 4: la provincia "X" no existe`). El catálogo importado se guarda en ese navegador y reemplaza al publicado mientras exista.
 3. **Publicar para todos**: `npm run datos:catalogo -- catalogo.xlsx` guarda las filas en `public/catalogo-obras.json`; la página las valida al cargar con las mismas reglas. Después se publica la nueva versión.
 
-Cada obra se une al tramo de su código de vía y provincia. Si tiene el mismo código de contrato que una obra del SERCOP de ese tramo, se muestran como una sola obra (sin duplicados). Las obras con latitud y longitud se dibujan en el mapa: los puentes como cuadrados oscuros y las demás obras como círculos claros.
+Varias filas con el mismo código de obra son los tramos de una misma obra. Cada obra se une al tramo de su código de vía y provincia; si no trae provincia y su vía está en una sola provincia, se deduce (y se indica en la ficha); si la vía cruza varias provincias, se muestra aparte, en "Otras obras de la vía", sin afirmar en qué tramo está. Las filas `NO_APLICA` (aeropuertos, oficinas) y de otras redes (`RED VIAL LOCAL`, `RURAL`...) no se muestran. Si tiene el mismo código de contrato que una obra del SERCOP de ese tramo, se muestran como una sola obra (sin duplicados). Las obras con latitud y longitud se dibujan en el mapa: los puentes como cuadrados oscuros y las demás obras como círculos claros.
 
-No se incluye ningún catálogo: el MIT no publica uno abierto y no se cargan datos inventados.
+El catálogo publicado (`public/catalogo-obras.json`) proviene del Excel de catálogo de obras y estado vial entregado por la revisión del proyecto.
+
+**Estado de la vía.** El color de cada tramo es el estado de la vía según el catálogo: Bueno (`BUENO`), Con precaución (`CIRCULE CON PRECAUCIÓN`) y Deteriorada (`REGULAR`). Si un tramo del visor contiene varios segmentos oficiales evaluados, se pinta con el más desfavorable y la ficha detalla cada segmento (longitud, clasificación, calzada, carriles y ancho). Los tramos sin evaluación se muestran como "Sin verificar".
 
 ## Zonas administrativas
 
@@ -102,7 +104,7 @@ Si el archivo tiene errores, la página no se queda en blanco: muestra la lista 
 
 ## Supuestos
 
-- **Color de la ruta.** "Con obras (con contrato)" si al menos una obra tiene un código de contrato distinto de `SIN_CODIGO`. "Con obras (sin contrato)" si tiene obras y ninguna tiene código. "Sin obras registradas" en otro caso: significa que las fuentes no registran obras, no que no existan. Una ruta mixta se pinta como "con código", pero sigue apareciendo al filtrar `SIN_CODIGO`.
+- **Color de la ruta.** Es el estado de la vía del catálogo de obras: Bueno (azul), Con precaución (ámbar), Deteriorada (granate, línea más gruesa) y Sin verificar (gris, línea más fina). `REGULAR` se muestra como "Deteriorada". Con varios segmentos evaluados se usa el más desfavorable. "Sin verificar" significa que el catálogo no informa el estado, no que la vía esté bien o mal. Las obras siguen en la columna "Obras" y en el filtro "Con/Sin obras registradas".
 - **Filtros de obra.** Nombre de obra, año, tipo, código de contrato y enlace se aplican a una misma obra, y la ficha, los conteos y la exportación muestran solo las obras que los cumplen. Por ejemplo, "2018 + SIN_CODIGO" exige una obra de 2018 sin código, no una obra de 2018 y otra sin código. "Sin enlace" significa que la ruta tiene al menos una obra sin enlace válido.
 - **Código de contrato vacío o null.** Se trata igual que `SIN_CODIGO`.
 - **Enlaces.** Solo se aceptan si empiezan por `https://`. Cualquier otro valor se muestra como "Enlace no aceptado" y cuenta como "sin enlace".

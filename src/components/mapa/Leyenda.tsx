@@ -1,11 +1,17 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { formatearNumero } from '../../lib/formato';
-import { ETIQUETA_ESTADO, estadoRuta, obrasUbicadas, tieneUbicacion } from '../../lib/ruta';
+import {
+  ESTADOS_RUTA,
+  ETIQUETA_ESTADO,
+  estadoRuta,
+  obrasUbicadas,
+  tieneUbicacion,
+} from '../../lib/ruta';
 import { COLORES } from '../../lib/tokens';
 import { useVistaStore } from '../../store/vistaStore';
 import type { EstadoRuta, Ruta } from '../../types/rutas';
 
-const ESTADOS: EstadoRuta[] = ['con-codigo', 'sin-codigo', 'sin-obras'];
+const ESTADOS = ESTADOS_RUTA;
 
 /** Muestra de línea con el mismo borde blanco que en el mapa. */
 function MuestraLinea({
@@ -81,9 +87,10 @@ function Fila({ muestra, children }: { muestra: ReactNode; children: ReactNode }
 }
 
 const DESCRIPCION_ESTADO: Record<EstadoRuta, string> = {
-  'con-codigo': 'al menos una obra con código de contrato',
-  'sin-codigo': 'obras registradas, ninguna con código de contrato',
-  'sin-obras': 'ninguna obra registrada en las fuentes',
+  bueno: 'la vía está en buen estado según el catálogo de obras',
+  precaucion: 'el catálogo indica circular con precaución',
+  deteriorada: 'el catálogo indica estado regular: vía deteriorada',
+  'sin-verificar': 'el catálogo no informa el estado de este tramo',
 };
 
 /**
@@ -99,7 +106,12 @@ export function Leyenda({ rutas, hayRed }: { rutas: Ruta[]; hayRed: boolean }) {
   const [abiertaAlInicio] = useState(() => window.matchMedia('(min-width: 640px)').matches);
 
   const resumen = useMemo(() => {
-    const conteo: Record<EstadoRuta, number> = { 'con-codigo': 0, 'sin-codigo': 0, 'sin-obras': 0 };
+    const conteo: Record<EstadoRuta, number> = {
+      bueno: 0,
+      precaucion: 0,
+      deteriorada: 0,
+      'sin-verificar': 0,
+    };
     let sinRecorrido = false;
     for (const ruta of rutas) {
       if (!tieneUbicacion(ruta)) continue;
@@ -126,9 +138,18 @@ export function Leyenda({ rutas, hayRed }: { rutas: Ruta[]; hayRed: boolean }) {
     >
       <summary className="cursor-pointer px-3 py-1.5 font-semibold">Leyenda</summary>
       <ul className="space-y-2 border-t border-borde px-3 py-2">
-        <Seccion titulo="Tramos (color de la línea)">
+        <Seccion titulo="Estado de la vía (color de la línea)">
           {ESTADOS.map((estado) => (
-            <Fila key={estado} muestra={<MuestraLinea color={COLORES.estado[estado]} />}>
+            <Fila
+              key={estado}
+              muestra={
+                <MuestraLinea
+                  color={COLORES.estado[estado]}
+                  gruesa={estado === 'deteriorada'}
+                  fina={estado === 'sin-verificar'}
+                />
+              }
+            >
               <span title={DESCRIPCION_ESTADO[estado]}>{ETIQUETA_ESTADO[estado]}</span>
               {hayTramos && (
                 <span className="ml-1 tabular-nums text-tinta-tenue">
@@ -139,6 +160,12 @@ export function Leyenda({ rutas, hayRed }: { rutas: Ruta[]; hayRed: boolean }) {
           ))}
           {!hayTramos && (
             <li className="text-xs text-tinta-tenue">Elija un filtro para ver los tramos.</li>
+          )}
+          {hayTramos && (
+            <li className="text-xs text-tinta-tenue">
+              Fuente: catálogo de obras. Con varios segmentos evaluados se muestra el más
+              desfavorable.
+            </li>
           )}
           {haySeleccion && hayTramos && (
             <Fila muestra={<MuestraLinea color={COLORES.tinta.suave} gruesa />}>

@@ -193,6 +193,7 @@ function normalizarObra(obra: ObraCruda): Obra {
     longitud_km: obra.longitud_km ?? null,
     coordenada: obra.lat != null && obra.lng != null ? { lat: obra.lat, lng: obra.lng } : null,
     fuente: obra.fuente ?? null,
+    estado_vial: null,
   };
 }
 
@@ -211,6 +212,8 @@ function normalizarRuta(ruta: RutaCruda): Ruta {
     geometria: ruta.geometria?.length
       ? ruta.geometria.map((linea) => linea.map(([lat, lng]) => ({ lat, lng })))
       : null,
+    evaluaciones: [],
+    obras_via: [],
   };
 }
 

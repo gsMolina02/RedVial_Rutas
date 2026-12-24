@@ -1,4 +1,4 @@
-import type { Coordenada, EstadoRuta, Obra, Ruta } from '../types/rutas';
+import type { Coordenada, EstadoRuta, EstadoVial, Obra, Ruta } from '../types/rutas';
 import { enlaceSeguro } from './enlaces';
 
 /** Una obra tiene código si codigo_contrato no está vacío ni es "SIN_CODIGO". */
@@ -11,13 +11,24 @@ export function obraTieneEnlace(obra: Obra): boolean {
   return enlaceSeguro(obra.link) !== null;
 }
 
+/** Gravedad de cada estado de la vía, de menor a mayor. */
+const GRAVEDAD: Record<EstadoVial, number> = { bueno: 0, precaucion: 1, deteriorada: 2 };
+
+/** El estado más desfavorable de la lista, o null si está vacía. */
+export function peorEstado(estados: Iterable<EstadoVial>): EstadoVial | null {
+  let peor: EstadoVial | null = null;
+  for (const estado of estados) {
+    if (peor === null || GRAVEDAD[estado] > GRAVEDAD[peor]) peor = estado;
+  }
+  return peor;
+}
+
 /**
- * Estado de la ruta para el color: si alguna obra tiene código, "con-codigo";
- * si tiene obras pero ninguna con código, "sin-codigo"; si no tiene obras, "sin-obras".
+ * Estado de la ruta para el color: el estado de la vía según el catálogo de obras. Si el tramo
+ * tiene varios segmentos evaluados, se usa el más desfavorable; sin evaluaciones, "sin-verificar".
  */
 export function estadoRuta(ruta: Ruta): EstadoRuta {
-  if (ruta.obras.length === 0) return 'sin-obras';
-  return ruta.obras.some(obraTieneCodigo) ? 'con-codigo' : 'sin-codigo';
+  return peorEstado(ruta.evaluaciones.map((e) => e.estado)) ?? 'sin-verificar';
 }
 
 /** Obras con ubicación propia (coordenadas) de los tramos indicados, con su tramo. */
@@ -28,10 +39,14 @@ export function obrasUbicadas(rutas: Ruta[]): Array<{ obra: Obra; ruta: Ruta }> 
 }
 
 export const ETIQUETA_ESTADO: Record<EstadoRuta, string> = {
-  'con-codigo': 'Con obras (con contrato)',
-  'sin-codigo': 'Con obras (sin contrato)',
-  'sin-obras': 'Sin obras registradas',
+  bueno: 'Bueno',
+  precaucion: 'Con precaución',
+  deteriorada: 'Deteriorada',
+  'sin-verificar': 'Sin verificar',
 };
+
+/** Orden de los estados en la leyenda y en la tabla: del peor al mejor y al final sin verificar. */
+export const ESTADOS_RUTA: EstadoRuta[] = ['deteriorada', 'precaucion', 'bueno', 'sin-verificar'];
 
 /**
  * Puntos ordenados del tramo (origen, intermedios, destino) o null si falta

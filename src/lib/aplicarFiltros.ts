@@ -78,6 +78,7 @@ function rutaCumple(ruta: Ruta, f: Filtros, textoNormalizado: string): boolean {
   if (!cumpleLongitud(ruta, f)) return false;
   if (f.obras === 'con' && ruta.obras.length === 0) return false;
   if (f.obras === 'sin' && ruta.obras.length > 0) return false;
+  // Solo las obras ubicadas en el tramo: las de la vía sin provincia no dicen en qué tramo están.
   if (hayFiltroDeObra(f) && !ruta.obras.some((obra) => obraCumple(obra, f))) return false;
   return cumpleTexto(ruta, textoNormalizado);
 }
@@ -97,5 +98,6 @@ export function recortarObras(rutas: Ruta[], filtros: Filtros): Ruta[] {
   return rutas.map((ruta) => ({
     ...ruta,
     obras: ruta.obras.filter((o) => obraCumple(o, filtros)),
+    obras_via: ruta.obras_via.filter((o) => obraCumple(o, filtros)),
   }));
 }

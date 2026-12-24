@@ -13,6 +13,27 @@ export type EstadoCruce = (typeof ESTADOS_CRUCE)[number];
 export const FUENTES_OBRA = ['SERCOP', 'CATALOGO'] as const;
 export type FuenteObra = (typeof FUENTES_OBRA)[number];
 
+/**
+ * Estado de la vía según el catálogo de obras del MTOP/MIT. "REGULAR" del catálogo se muestra
+ * como "deteriorada".
+ */
+export const ESTADOS_VIALES = ['bueno', 'precaucion', 'deteriorada'] as const;
+export type EstadoVial = (typeof ESTADOS_VIALES)[number];
+
+/** Segmento oficial de un tramo con su estado, tomado del catálogo de obras. */
+export interface EvaluacionVial {
+  /** Nombre del tramo oficial del MIT (o el tramo del catálogo si no lo trae). */
+  segmento: string;
+  codigo_via: string | null;
+  estado: EstadoVial;
+  longitud_km: number | null;
+  clasificacion: string | null;
+  tipo_calzada: string | null;
+  carriles: number | null;
+  ancho_m: number | null;
+  codigo_obra: string | null;
+}
+
 export interface Coordenada {
   lat: number;
   lng: number;
@@ -44,6 +65,8 @@ export interface Obra {
   /** Ubicación puntual de la obra (por ejemplo, un puente), si se conoce. */
   coordenada: Coordenada | null;
   fuente: FuenteObra | null;
+  /** Estado de la vía donde está la obra, si el catálogo lo informa. */
+  estado_vial: EstadoVial | null;
 }
 
 export interface Ruta {
@@ -60,6 +83,13 @@ export interface Ruta {
   obras: Obra[];
   /** Recorrido conocido del tramo (por ejemplo, de OpenStreetMap). Si existe, no se consulta OSRM. */
   geometria: Coordenada[][] | null;
+  /** Estado de la vía por segmento oficial, desde el catálogo de obras. */
+  evaluaciones: EvaluacionVial[];
+  /**
+   * Obras del catálogo que están en la vía de este tramo pero sin provincia indicada: se
+   * muestran aparte porque no se sabe en qué tramo de la vía están.
+   */
+  obras_via: Obra[];
 }
 
 export interface DatosRutas {
@@ -68,8 +98,11 @@ export interface DatosRutas {
   rutas: Ruta[];
 }
 
-/** Estado que define el color de la ruta en el mapa y en la tabla. */
-export type EstadoRuta = 'con-codigo' | 'sin-codigo' | 'sin-obras';
+/**
+ * Estado que define el color de la ruta en el mapa y en la tabla: el estado de la vía, o
+ * "sin-verificar" si el catálogo no lo informa.
+ */
+export type EstadoRuta = EstadoVial | 'sin-verificar';
 
 /**
  * Origen de la geometría dibujada:

@@ -85,7 +85,11 @@ export function DialogoCatalogo({ catalogo, origen, lectura, integracion }: Prop
     descargarPlantilla().catch(() => setErrorPlantilla('No se pudo generar la plantilla.'));
   }
 
-  const conUbicacion = lectura?.obras.filter((obra) => obra.coordenada !== null).length ?? 0;
+  const conUbicacion = new Set(
+    lectura?.obras
+      .filter((obra) => obra.coordenada !== null)
+      .map((obra) => obra.codigo_obra ?? `fila-${obra.fila}`),
+  ).size;
   const filasConError = lectura?.errores.filter((e) => e.startsWith('Fila ')).length ?? 0;
 
   return (
@@ -114,9 +118,10 @@ export function DialogoCatalogo({ catalogo, origen, lectura, integracion }: Prop
         <div className="space-y-5 px-4 py-4 text-sm">
           <p>
             Cargue un catálogo de obras viales en Excel para mostrarlas en sus tramos, con su código
-            de obra, zona y ubicación. No hace falta modificar el código de la página. Cada obra se
-            une al tramo de su código de vía y provincia; si tiene el mismo código de contrato que
-            un contrato del SERCOP, se muestran como una sola obra.
+            de obra, zona, ubicación y el estado de la vía, que da el color de cada tramo. No hace
+            falta modificar el código de la página. Cada obra se une al tramo de su código de vía y
+            provincia; si tiene el mismo código de contrato que un contrato del SERCOP, se muestran
+            como una sola obra.
           </p>
 
           <section aria-labelledby="titulo-catalogo-uso" className="space-y-2">
@@ -142,9 +147,17 @@ export function DialogoCatalogo({ catalogo, origen, lectura, integracion }: Prop
                 {(
                   [
                     ['Filas con datos', lectura.filasLeidas],
-                    ['Obras válidas', lectura.obras.length],
                     ['Filas con errores', filasConError],
-                    ['Unidas a un tramo', integracion.integradas],
+                    ['Obras de la red estatal', lectura.obrasDistintas],
+                    [
+                      'Filas fuera de la red estatal',
+                      lectura.excluidas.noAplica + lectura.excluidas.otraRed,
+                    ],
+                    ['Obras unidas a un tramo', integracion.integradas],
+                    ['De ellas, con provincia deducida', integracion.deducidas],
+                    ['Obras en la vía, sin provincia', integracion.enVia],
+                    ['Obras sin tramo en el visor', integracion.sinTramo.length],
+                    ['Tramos con estado de la vía', integracion.tramosEvaluados],
                     ['Unidas a un contrato del SERCOP', integracion.fusionadas],
                     ['Con ubicación en el mapa', conUbicacion],
                   ] as const
